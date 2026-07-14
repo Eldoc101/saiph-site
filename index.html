@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAIPH — Systems for AI in Population Health</title>
+<meta name="description" content="SAIPH — Systems for AI in Population Health. We collect, analyze and illuminate medical data with AI. First light: InstaMed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jura:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070D1F; --bg2:#0A1128; --ink:#E8EDF5; --teal:#5FD4C4;
+  --gold:#E3B564; --slate:#768198; --faint:#2A3350; --line:#1B2340;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:'Jura',sans-serif;overflow-x:hidden}
+.mono{font-family:'IBM Plex Mono',monospace}
+canvas#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+main{position:relative;z-index:1}
+section{max-width:1120px;margin:0 auto;padding:120px 32px}
+h2{font-weight:300;font-size:clamp(28px,4vw,44px);letter-spacing:.35em;text-transform:uppercase}
+.kicker{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.3em;color:var(--slate);text-transform:uppercase;margin-bottom:14px}
+.kicker b{color:var(--gold);font-weight:500}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:18px 36px;background:rgba(7,13,31,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.logo .star{width:14px;height:14px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px 3px rgba(227,181,100,.55);animation:pulse 3s ease-in-out infinite}
+.logo span{letter-spacing:.5em;font-size:18px;font-weight:400}
+nav .links{display:flex;gap:28px}
+nav .links a{color:var(--slate);text-decoration:none;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.18em;transition:color .3s}
+nav .links a:hover{color:var(--teal)}
+@keyframes pulse{0%,100%{box-shadow:0 0 10px 2px rgba(227,181,100,.4)}50%{box-shadow:0 0 22px 6px rgba(227,181,100,.75)}}
+
+/* hero */
+#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding-top:120px;position:relative}
+#orion{width:min(420px,70vw);margin-bottom:36px}
+#orion line{stroke:#404C68;stroke-width:1.2;stroke-dasharray:400;stroke-dashoffset:400;animation:draw 2.6s ease forwards}
+#orion circle{fill:#E8EDF5;opacity:0;animation:appear .8s ease forwards}
+#orion .saiph-star{fill:var(--gold)}
+#orion .halo{fill:none;stroke:var(--gold);opacity:0;animation:halo 3.4s ease-in-out 2.2s infinite}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes appear{to{opacity:1}}
+@keyframes halo{0%,100%{opacity:.15;transform:scale(1)}50%{opacity:.7;transform:scale(1.12)}}
+#orion .halo{transform-origin:center;transform-box:fill-box}
+h1{font-size:clamp(56px,11vw,130px);font-weight:300;letter-spacing:.42em;margin-left:.42em;line-height:1;
+  background:linear-gradient(180deg,#fff, #9FB0CC);-webkit-background-clip:text;background-clip:text;color:transparent;
+  opacity:0;animation:rise 1.4s ease .6s forwards}
+@keyframes rise{from{opacity:0;transform:translateY(26px);letter-spacing:.6em}to{opacity:1;transform:none;letter-spacing:.42em}}
+.tagline{margin-top:22px;color:var(--teal);font-family:'IBM Plex Mono',monospace;font-size:clamp(12px,1.6vw,15px);letter-spacing:.45em;text-transform:uppercase;opacity:0;animation:fade 1.2s ease 1.5s forwards}
+.sub{margin-top:16px;color:var(--slate);font-size:15px;max-width:520px;line-height:1.8;opacity:0;animation:fade 1.2s ease 1.9s forwards}
+@keyframes fade{to{opacity:1}}
+.cta-row{margin-top:44px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center;opacity:0;animation:fade 1.2s ease 2.2s forwards}
+.btn{padding:14px 34px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.22em;text-transform:uppercase;text-decoration:none;border:1px solid var(--faint);color:var(--ink);position:relative;overflow:hidden;transition:all .35s}
+.btn:hover{border-color:var(--teal);color:var(--teal);box-shadow:0 0 24px rgba(95,212,196,.25)}
+.btn.gold:hover{border-color:var(--gold);color:var(--gold);box-shadow:0 0 24px rgba(227,181,100,.3)}
+.ticker{position:absolute;bottom:0;left:0;right:0;border-top:1px solid var(--line);padding:12px 0;overflow:hidden;white-space:nowrap}
+.ticker div{display:inline-block;animation:scroll 40s linear infinite;color:var(--slate);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.25em}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s ease,transform .9s ease}
+.reveal.on{opacity:1;transform:none}
+
+/* about */
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:26px;margin-top:56px}
+.card{border:1px solid var(--line);background:linear-gradient(180deg,rgba(13,22,48,.6),rgba(7,13,31,.2));padding:36px 30px;position:relative;transition:all .4s}
+.card:hover{border-color:rgba(95,212,196,.5);transform:translateY(-6px);box-shadow:0 18px 44px -18px rgba(95,212,196,.25)}
+.card .idx{font-family:'IBM Plex Mono',monospace;color:var(--gold);font-size:12px;letter-spacing:.3em}
+.card h3{font-weight:400;letter-spacing:.14em;margin:16px 0 12px;font-size:19px}
+.card p{color:var(--slate);font-size:14px;line-height:1.85}
+/* instamed */
+#instamed{border-top:1px solid var(--line)}
+.im-head{display:flex;align-items:baseline;gap:20px;flex-wrap:wrap}
+.badge{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;color:var(--teal);border:1px solid rgba(95,212,196,.4);padding:6px 14px;border-radius:999px}
+.im-lead{color:var(--slate);max-width:640px;line-height:1.9;margin-top:22px;font-size:15px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin-top:52px}
+.feat{border:1px solid var(--line);padding:28px 26px;background:rgba(10,17,40,.5);transition:all .4s;position:relative;overflow:hidden}
+.feat::before{content:"";position:absolute;top:0;left:0;width:3px;height:100%;background:var(--teal);opacity:0;transition:opacity .4s}
+.feat:hover::before{opacity:1}
+.feat:hover{border-color:rgba(95,212,196,.45);background:rgba(13,22,48,.75)}
+.feat h4{font-weight:500;letter-spacing:.1em;font-size:16px;color:var(--ink);display:flex;align-items:center;gap:10px}
+.feat h4 .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px rgba(95,212,196,.8)}
+.feat p{color:var(--slate);font-size:13.5px;line-height:1.8;margin-top:12px}
+.pillars{display:flex;gap:14px;flex-wrap:wrap;margin-top:44px}
+.pillar{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.18em;color:var(--slate);border:1px dashed var(--faint);padding:10px 18px}
+.pillar b{color:var(--ink);font-weight:500}
+
+/* grow */
+#grow{border-top:1px solid var(--line);text-align:center;position:relative}
+.eclipse-wrap{position:relative;width:min(340px,68vw);aspect-ratio:1;margin:60px auto}
+.eclipse-glow{position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(circle,rgba(227,181,100,.5),rgba(227,181,100,.14) 45%,transparent 68%);animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.06);opacity:1}}
+.eclipse-disk{position:absolute;inset:6%;border-radius:50%;background:#060A18;box-shadow:inset 0 0 60px rgba(0,0,0,.9)}
+.eclipse-cres{position:absolute;inset:6%;border-radius:50%;border:2px solid transparent;border-bottom-color:#FFE2A0;border-right-color:rgba(255,226,160,.55);filter:drop-shadow(0 0 8px rgba(255,226,160,.8))}
+.ring-dash{position:absolute;inset:-9%;border-radius:50%;border:1.5px dashed rgba(118,129,152,.55);animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ekg{position:absolute;top:50%;left:-24%;right:-24%;height:70px;transform:translateY(-50%);pointer-events:none}
+.ekg polyline{fill:none;stroke:var(--teal);stroke-width:1.6;stroke-dasharray:1200;stroke-dashoffset:1200;animation:beat 4.5s linear infinite;filter:drop-shadow(0 0 5px rgba(95,212,196,.8))}
+@keyframes beat{0%{stroke-dashoffset:1200}70%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+#grow h2{margin-top:20px}
+.grow-word{font-size:clamp(48px,8vw,96px);font-weight:300;letter-spacing:.5em;margin-left:.5em;color:var(--ink)}
+.sealed{margin:44px auto 0;max-width:460px;text-align:left;font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:2.4}
+.sealed .row{display:flex;gap:24px}
+.sealed .k{color:var(--slate);width:140px;flex:none;letter-spacing:.12em}
+.sealed .v{color:var(--ink);font-weight:500}
+.redact{display:inline-block;height:13px;background:#262E42;vertical-align:middle;border-radius:2px;position:relative;overflow:hidden}
+.redact::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(232,237,245,.14) 50%,transparent 60%);animation:shimmer 3.2s ease infinite}
+@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.sealed .gold{color:var(--gold)}
+.stamp{display:inline-block;margin-top:40px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.35em;color:var(--gold);border:1px solid rgba(227,181,100,.5);padding:10px 22px;transform:rotate(-2deg)}
+
+/* orbit / structure */
+#system{border-top:1px solid var(--line);text-align:center}
+.orbits{position:relative;width:min(640px,90vw);aspect-ratio:2/1;margin:70px auto 0}
+.orbit{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:1px solid var(--faint);border-radius:50%}
+.o1{width:34%;height:32%}.o2{width:64%;height:60%}.o3{width:94%;height:88%}
+.sun{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:var(--gold);box-shadow:0 0 26px 6px rgba(227,181,100,.6);animation:pulse 4s ease-in-out infinite}
+.sun-label{position:absolute;top:calc(50% - 44px);left:50%;transform:translateX(-50%);font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.3em;color:var(--ink)}
+.node{position:absolute;width:12px;height:12px;border-radius:50%}
+.node.instamed{background:var(--teal);box-shadow:0 0 14px rgba(95,212,196,.9);top:63%;left:23%}
+.node.grow{background:transparent;border:1.5px dashed var(--gold);width:22px;height:22px;top:26%;left:78%}
+.node.grow::after{content:"";position:absolute;inset:5px;border-radius:50%;background:rgba(227,181,100,.5)}
+.nlabel{position:absolute;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em}
+.nl-instamed{top:71%;left:17%;color:var(--teal)}
+.nl-grow{top:16%;left:74%;color:var(--gold)}
+
+/* contact */
+#contact{border-top:1px solid var(--line);text-align:center}
+.contact-box{margin-top:48px;display:inline-flex;flex-direction:column;gap:18px;font-family:'IBM Plex Mono',monospace;font-size:14px}
+.contact-box a{color:var(--teal);text-decoration:none;letter-spacing:.12em;transition:text-shadow .3s}
+.contact-box a:hover{text-shadow:0 0 14px rgba(95,212,196,.7)}
+footer{border-top:1px solid var(--line);padding:34px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:var(--slate)}
+@media(max-width:640px){nav .links{display:none}section{padding:90px 22px}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<nav>
+  <a class="logo" href="#hero"><span class="star"></span><span>SAIPH</span></a>
+  <div class="links">
+    <a href="#about">MISSION</a><a href="#instamed">INSTAMED</a><a href="#grow">GROW</a><a href="#system">SYSTEM</a><a href="#contact">CONTACT</a>
+  </div>
+</nav>
+<main>
+
+<section id="hero">
+  <svg id="orion" viewBox="0 0 400 430" xmlns="http://www.w3.org/2000/svg" aria-label="Orion constellation">
+    <line x1="200" y1="30" x2="124" y2="106"/><line x1="200" y1="30" x2="276" y2="116"/>
+    <line x1="124" y1="106" x2="276" y2="116"/>
+    <line x1="124" y1="106" x2="170" y2="226"/><line x1="276" y1="116" x2="230" y2="208"/>
+    <line x1="170" y1="226" x2="200" y2="217"/><line x1="200" y1="217" x2="230" y2="208"/>
+    <line x1="170" y1="226" x2="146" y2="350"/><line x1="230" y1="208" x2="270" y2="360"/>
+    <line x1="146" y1="350" x2="270" y2="360"/>
+    <circle cx="200" cy="30" r="4" style="animation-delay:.2s"/>
+    <circle cx="124" cy="106" r="6.5" style="animation-delay:.5s"/>
+    <circle cx="276" cy="116" r="5" style="animation-delay:.7s"/>
+    <circle cx="170" cy="226" r="4" style="animation-delay:1s"/>
+    <circle cx="200" cy="217" r="4" style="animation-delay:1.1s"/>
+    <circle cx="230" cy="208" r="4" style="animation-delay:1.2s"/>
+    <circle cx="270" cy="360" r="6.5" style="animation-delay:1.5s"/>
+    <circle class="saiph-star" cx="146" cy="350" r="8" style="animation-delay:1.8s"/>
+    <circle class="halo" cx="146" cy="350" r="16"/>
+    <circle class="halo" cx="146" cy="350" r="26" style="animation-delay:2.9s"/>
+    <text x="106" y="392" fill="#E3B564" font-family="IBM Plex Mono,monospace" font-size="13" letter-spacing="3">κ ORI</text>
+  </svg>
+  <h1>SAIPH</h1>
+  <div class="tagline">SYSTEMS FOR AI IN POPULATION HEALTH</div>
+  <p class="sub">Born under Orion. We collect, analyze and illuminate medical data with artificial intelligence — turning scattered health records into decisions that save time, effort and lives.</p>
+  <div class="cta-row">
+    <a class="btn" href="#instamed">EXPLORE INSTAMED</a>
+    <a class="btn gold" href="#grow">OBJECT G-01</a>
+  </div>
+  <div class="ticker"><div>
+    RA 05h 47m 45s&nbsp;&nbsp;·&nbsp;&nbsp;DEC −09° 40′&nbsp;&nbsp;·&nbsp;&nbsp;κ ORIONIS · MAG 2.09&nbsp;&nbsp;·&nbsp;&nbsp;SAIPH OBSERVATORY&nbsp;&nbsp;·&nbsp;&nbsp;FIRST LIGHT: INSTAMED&nbsp;&nbsp;·&nbsp;&nbsp;SIGNAL DETECTED: OBJ. G-01&nbsp;&nbsp;·&nbsp;&nbsp;
+    RA 05h 47m 45s&nbsp;&nbsp;·&nbsp;&nbsp;DEC −09° 40′&nbsp;&nbsp;·&nbsp;&nbsp;κ ORIONIS · MAG 2.09&nbsp;&nbsp;·&nbsp;&nbsp;SAIPH OBSERVATORY&nbsp;&nbsp;·&nbsp;&nbsp;FIRST LIGHT: INSTAMED&nbsp;&nbsp;·&nbsp;&nbsp;SIGNAL DETECTED: OBJ. G-01&nbsp;&nbsp;·&nbsp;&nbsp;
+  </div></div>
+</section>
+
+<section id="about">
+  <div class="kicker reveal">01 · <b>MISSION</b></div>
+  <h2 class="reveal">The Mission</h2>
+  <p class="im-lead reveal">Saiph is the sword star of Orion — precise, decisive, guiding. We build the health-data infrastructure of the region: every product in our orbit exists to make medical decisions sharper.</p>
+  <div class="grid3">
+    <div class="card reveal"><div class="idx">/ COLLECT</div><h3>Gather the scattered</h3><p>Medical and health data lives in silos — paper, apps, labs, pharmacies. We unify it into structured, standards-based records built on HL7 FHIR.</p></div>
+    <div class="card reveal"><div class="idx">/ ANALYZE</div><h3>Find the pattern</h3><p>Advanced analytics extract signals from the noise: interactions, risks, trends — for one patient and for whole populations.</p></div>
+    <div class="card reveal"><div class="idx">/ ILLUMINATE</div><h3>Guide the decision</h3><p>AI models that assist diagnosis and support clinical decisions — with privacy above every other consideration, and impact before profit.</p></div>
+  </div>
+</section>
+
+<section id="instamed">
+  <div class="kicker reveal">02 · <b>FIRST LIGHT</b></div>
+  <div class="im-head reveal"><h2>InstaMed</h2><span class="badge">HEALTHCARE SUPER-APP</span></div>
+  <p class="im-lead reveal">One ecosystem for patients, doctors, pharmacists and labs. InstaMed connects the four corners of care around a single, safe, unified medical record.</p>
+  <div class="features">
+    <div class="feat reveal"><h4><span class="dot"></span>Unified Medical Record</h4><p>A single longitudinal patient record — conditions, prescriptions, labs and vitals — structured on the HL7 FHIR standard.</p></div>
+    <div class="feat reveal"><h4><span class="dot"></span>Medication Safety Engine</h4><p>Five-layer prescription checks: drug interactions, allergies with cross-reactivity, disease contraindications, G6PD status and kidney-adjusted dosing (eGFR).</p></div>
+    <div class="feat reveal"><h4><span class="dot"></span>Four Portals, One Orbit</h4><p>Dedicated experiences for patient, doctor, pharmacy and lab — appointments, e-prescriptions, dispensing and results, all in sync.</p></div>
+    <div class="feat reveal"><h4><span class="dot"></span>Family Care</h4><p>Manage the health of the people you love: linked family profiles with granular permissions and invitations.</p></div>
+    <div class="feat reveal"><h4><span class="dot"></span>AI Prescription Review</h4><p>An AI layer reviews prescriptions and flags what a tired human eye might miss — before the medication reaches the patient.</p></div>
+    <div class="feat reveal"><h4><span class="dot"></span>Pharmacist Dispense Check</h4><p>A standalone safety net at the counter: allergy hard-stops and contraindication checks at the moment of dispensing.</p></div>
+  </div>
+  <div class="pillars reveal">
+    <span class="pillar"><b>HL7 FHIR</b> STANDARD</span>
+    <span class="pillar"><b>PRIVACY</b> FIRST</span>
+    <span class="pillar"><b>SAFETY</b> ENGINE</span>
+    <span class="pillar"><b>ARABIC</b> NATIVE</span>
+  </div>
+</section>
+
+<section id="grow">
+  <div class="kicker reveal">03 · <b>SEALED</b></div>
+  <div class="eclipse-wrap reveal">
+    <div class="eclipse-glow"></div>
+    <div class="ring-dash"></div>
+    <div class="eclipse-disk"></div>
+    <div class="eclipse-cres"></div>
+    <svg class="ekg" viewBox="0 0 600 70" preserveAspectRatio="none">
+      <polyline points="0,35 90,35 105,35 112,20 120,58 128,10 136,44 144,35 260,35 340,35 355,35 362,20 370,58 378,10 386,44 394,35 520,35 600,35"/>
+    </svg>
+  </div>
+  <div class="grow-word reveal">GROW</div>
+  <p class="im-lead reveal" style="margin:26px auto 0;text-align:center">What grows in the dark will light the sky.</p>
+  <div class="sealed reveal">
+    <div class="row"><span class="k">DESIGNATION</span><span class="v">OBJ. G-01 · GROW</span></div>
+    <div class="row"><span class="k">FUNCTION</span><span><span class="redact" style="width:220px"></span></span></div>
+    <div class="row"><span class="k">SCOPE</span><span><span class="redact" style="width:90px"></span>&nbsp;&nbsp;<span class="redact" style="width:130px"></span></span></div>
+    <div class="row"><span class="k">FIRST LIGHT</span><span class="v gold">TO BE ANNOUNCED</span></div>
+  </div>
+  <div><span class="stamp reveal">ACCESS RESTRICTED · DO NOT CIRCULATE</span></div>
+</section>
+
+<section id="system">
+  <div class="kicker reveal">04 · <b>THE SYSTEM</b></div>
+  <h2 class="reveal">Orbital Structure</h2>
+  <div class="orbits reveal">
+    <div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div>
+    <div class="sun"></div><div class="sun-label">SAIPH</div>
+    <div class="node instamed"></div><div class="nlabel nl-instamed">INSTAMED · 2026</div>
+    <div class="node grow"></div><div class="nlabel nl-grow">OBJ. G-01</div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="kicker reveal">05 · <b>CONTACT</b></div>
+  <h2 class="reveal">Make Contact</h2>
+  <div class="contact-box reveal">
+    <a href="mailto:doc044565@gmail.com">doc044565@gmail.com</a>
+    <span style="color:var(--slate);font-size:12px;letter-spacing:.2em">CAIRO · EGYPT — OBSERVING THE WHOLE SKY</span>
+  </div>
+</section>
+
+</main>
+<footer>
+  <span>SAIPH — SYSTEMS FOR AI IN POPULATION HEALTH</span>
+  <span>κ ORIONIS · RA 05h 47m · DEC −09° 40′</span>
+  <span>© 2026 SAIPH. ALL RIGHTS RESERVED.</span>
+</footer>
+
+<script>
+// starfield
+const cv=document.getElementById('stars'),cx=cv.getContext('2d');let stars=[];
+function resize(){cv.width=innerWidth;cv.height=innerHeight;stars=Array.from({length:Math.min(260,innerWidth/5)},()=>({
+  x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.4+.3,
+  p:Math.random()*Math.PI*2,s:.008+Math.random()*.02,v:.02+Math.random()*.05}));}
+resize();addEventListener('resize',resize);
+let scrollY2=0;addEventListener('scroll',()=>scrollY2=scrollY,{passive:true});
+(function tick(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  for(const st of stars){
+    st.p+=st.s;const tw=.35+.65*Math.abs(Math.sin(st.p));
+    const yy=(st.y - scrollY2*st.v*.5+cv.height)%cv.height;
+    cx.globalAlpha=tw*.8;cx.fillStyle='#E8EDF5';
+    cx.beginPath();cx.arc(st.x,yy,st.r,0,7);cx.fill();
+  }
+  cx.globalAlpha=1;requestAnimationFrame(tick);
+})();
+// reveal on scroll
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
