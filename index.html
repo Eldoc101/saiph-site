@@ -48,7 +48,7 @@ nav .links a:hover{color:var(--teal)}
 h1{font-size:clamp(56px,11vw,130px);font-weight:300;letter-spacing:.42em;margin-left:.42em;line-height:1;
   background:linear-gradient(180deg,#fff, #9FB0CC);-webkit-background-clip:text;background-clip:text;color:transparent;
   opacity:0;animation:rise 1.4s ease .6s forwards}
-@keyframes rise{from{opacity:0;transform:translateY(26px);letter-spacing:.6em}to{opacity:1;transform:none;letter-spacing:.42em}}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 .tagline{margin-top:22px;color:var(--teal);font-family:'IBM Plex Mono',monospace;font-size:clamp(12px,1.6vw,15px);letter-spacing:.45em;text-transform:uppercase;opacity:0;animation:fade 1.2s ease 1.5s forwards}
 .sub{margin-top:16px;color:var(--slate);font-size:15px;max-width:520px;line-height:1.8;opacity:0;animation:fade 1.2s ease 1.9s forwards}
 @keyframes fade{to{opacity:1}}
@@ -133,7 +133,20 @@ h1{font-size:clamp(56px,11vw,130px);font-weight:300;letter-spacing:.42em;margin-
 .contact-box a{color:var(--teal);text-decoration:none;letter-spacing:.12em;transition:text-shadow .3s}
 .contact-box a:hover{text-shadow:0 0 14px rgba(95,212,196,.7)}
 footer{border-top:1px solid var(--line);padding:34px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:var(--slate)}
-@media(max-width:640px){nav .links{display:none}section{padding:90px 22px}}
+html,body{overflow-x:clip}
+#hero,#grow{overflow:hidden}
+@media(max-width:640px){
+  nav .links{display:none}
+  section{padding:90px 20px}
+  h1{letter-spacing:.28em;margin-left:.28em}
+  .tagline{letter-spacing:.16em;font-size:11px;line-height:2;padding:0 14px}
+  .sub{padding:0 8px}
+  .grow-word{letter-spacing:.3em;margin-left:.3em}
+  .ekg{left:-4%;right:-4%}
+  .sealed{padding:0 8px}
+  .sealed .k{width:104px}
+  .sealed .row{gap:14px}
+}
 </style>
 </head>
 <body>
